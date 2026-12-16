@@ -1,0 +1,17 @@
+name: KiCoMa tests
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  django:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y locales libgraphviz-dev libpango-1.0-0 libpangoft2-1.0-0
+      - run: uv sync --frozen --extra dev
+      - run: bash verify.sh

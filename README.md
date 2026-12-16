@@ -396,21 +396,14 @@ Running type checks with mypy:
 
 `uv run mypy kicoma config`
 
-### Test coverage
+### Running tests and measuring coverage
 
-To run the tests, check your test coverage, and generate an HTML coverage report::
+See [local and CI verification](docs/testing.md) for prerequisites and isolation.
 
 ```bash
-coverage run -m pytest
-coverage html
-open htmlcov/index.html
+uv sync --frozen --extra dev
+bash verify.sh
 ```
-
-### Running tests
-
-Add dev dependencies into console and run tests
-
-`uv run python manage.py test --settings=config.settings.test`
 
 ### Check the production settings
 
