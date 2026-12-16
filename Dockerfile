@@ -62,17 +62,17 @@ RUN export DEBIAN_FRONTEND=noninteractive && \
     fonts-liberation \
     fonts-dejavu \
     locales && \
-    sed -i '/en_US.UTF-8/s/^# //g' /etc/locale.gen && \
-    sed -i '/cs_CZ.UTF-8/s/^# //g' /etc/locale.gen && \
-    locale-gen && \
     apt-get autoremove -y && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
-# Set locale environment variables
-ENV LANG=en_US.UTF-8
+# SQLite needs both locales. A successful locale-gen under emulation
+# does not guarantee that the resulting locale archive is usable.
+RUN localedef --no-archive -i cs_CZ -f UTF-8 cs_CZ.utf8 && \
+    localedef --no-archive -i en_US -f UTF-8 en_US.utf8 && \
+    python -c "import locale; locale.setlocale(locale.LC_COLLATE, 'cs_CZ.utf8'); locale.setlocale(locale.LC_COLLATE, 'en_US.utf8')"
+
 ENV LANG=cs_CZ.UTF-8
-ENV LC_ALL=en_US.UTF-8
 ENV LC_ALL=cs_CZ.UTF-8
 ENV LANGUAGE=en_US.UTF-8
 

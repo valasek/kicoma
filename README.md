@@ -153,6 +153,12 @@ Rules:
 
 ### Deploy
 
+Before deploying from a new checkout, restore the original git-ignored secrets
+from your secure backup. The bulk deploy script checks config/resend_api.key
+and each destination's django_secret.key and django_admin_url.key before building.
+The demo superuser password is optional. Restore it to keep demo superuser access.
+Do not regenerate existing customer keys during an upgrade.
+
 Commit your changes, then:
 
 ```bash
