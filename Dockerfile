@@ -1,26 +1,24 @@
 # Stage 1: Base build stage
 ARG PYTHON_VERSION=3.15.2
-FROM python:$PYTHON_VERSION-slim AS builder
+FROM --platform=$BUILDPLATFORM ghcr.io/astral-sh/uv:0.13.12 AS native-uv
+FROM --platform=$BUILDPLATFORM python:$PYTHON_VERSION-slim-bookworm AS builder
 
 WORKDIR /app
+COPY --from=native-uv /uv /usr/local/bin/uv
+COPY pyproject.toml uv.lock README.md ./
 
-# Copy uv from the official uv image
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+# Run uv natively even when Kamal builds amd64 on ARM. Never compile host
+# extensions into the target venv. Both stages use the same Python path.
+ARG TARGETARCH
+RUN case "$TARGETARCH" in \
+        amd64) target=x86_64-unknown-linux-gnu ;; \
+        arm64) target=aarch64-unknown-linux-gnu ;; \
+        *) echo "Unsupported architecture: $TARGETARCH" && exit 1 ;; \
+    esac && \
+    uv sync --frozen --extra prod --no-cache --no-install-project --no-build \
+        --python-platform "$target"
 
-# Copy the pyproject.toml and README.md files to the working directory
-COPY pyproject.toml README.md ./
-
-# Install any dependencies
-# RUN uv pip install --system --no-cache-dir -r production.txt
-
-# Install dependencies using uv (creates .venv but that's fine in Docker)
-RUN uv sync --extra prod --no-cache --no-install-project
-
-# Make the virtual environment the default Python environment
-ENV PATH="/app/.venv/bin:$PATH"
-
-# supercronic runs the demo reset job (Kamal cron role); copied with /usr/local/bin below
-ARG TARGETARCH=amd64
+# Download the target binary using the build host's Python.
 ARG SUPERCRONIC_VERSION=v0.2.49
 RUN case "$TARGETARCH" in \
     amd64) SUPERCRONIC_SHA1SUM=e63c11a9726b775a6a11801e81af4f3fb926aa68 ;; \
@@ -34,14 +32,14 @@ RUN case "$TARGETARCH" in \
 
 
 # Stage 2: Production stage
-FROM python:$PYTHON_VERSION-slim
+FROM python:$PYTHON_VERSION-slim-bookworm
 
 # Copy the Python dependencies from the builder stage
 COPY --from=builder /app/.venv /app/.venv
-COPY --from=builder /usr/local/bin/ /usr/local/bin/
+COPY --from=builder /usr/local/bin/supercronic /usr/local/bin/supercronic
 
 # Copy uv binary
-COPY --from=builder /usr/local/bin/uv /usr/local/bin/uv
+COPY --from=ghcr.io/astral-sh/uv:0.13.12 /uv /usr/local/bin/uv
 
 # Make the virtual environment the default Python environment
 ENV PATH="/app/.venv/bin:$PATH"
@@ -90,11 +88,6 @@ ENV DJANGO_SETTINGS_MODULE=config.settings.production
 ENV DJANGO_DEBUG=False
 ENV DATABASE_URL=sqlite:////storage/kicoma.sqlite3
 
-# Set dummy build-time environment variables due to need to compile messages at build time
-ENV DJANGO_SECRET_KEY=dummy-build-key-not-used-in-production
-ENV DJANGO_ADMIN_URL=admin/
-ENV RESEND_API_KEY=dummy-build-key-not-used-in-production
-
 # Set the working directory
 WORKDIR /app
 
@@ -110,7 +103,9 @@ RUN mkdir -p /storage && chmod 777 /storage
 # RUN python manage.py compilemessages --ignore=.venv
 
 # Collect static files at build time
-RUN python manage.py collectstatic --noinput
+RUN SENTRY_DSN="" DJANGO_SECRET_KEY=dummy-build-key-not-used-in-production \
+    DJANGO_ADMIN_URL=admin/ RESEND_API_KEY=dummy-build-key-not-used-in-production \
+    python manage.py collectstatic --noinput
 
 # Expose the application port
 EXPOSE 8000 
