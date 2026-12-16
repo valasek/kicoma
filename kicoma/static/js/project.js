@@ -57,3 +57,22 @@ document.addEventListener('submit', function (e) {
         e.preventDefault();
     }
 });
+
+// Keep inherited values out of the input so later card changes still apply.
+document.querySelectorAll('[data-edible-card]').forEach(card => {
+    const form = card.closest('form');
+    const article = form.elements.namedItem('article');
+    const override = form.elements.namedItem('edible_percent_override');
+    const zero = form.querySelector('[data-edible-zero]');
+    function refreshShare() {
+        const share = article.selectedOptions[0]?.dataset.edible;
+        form.querySelector('[data-edible-changed]').hidden = !card.dataset.original ||
+            !article.value || article.value === card.dataset.original || override.value === '';
+        card.hidden = share === undefined;
+        card.querySelector('strong').textContent = share === undefined ? '' : share + ' %';
+        zero.hidden = (override.value || share) !== '0';
+    }
+    article.addEventListener('change', refreshShare);
+    override.addEventListener('input', refreshShare);
+    refreshShare();
+});

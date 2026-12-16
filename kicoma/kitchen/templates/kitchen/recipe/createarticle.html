@@ -14,6 +14,7 @@
   <form method="post" action="{% url 'kitchen:createRecipeArticle' recipe.id %}">
     {% csrf_token %} 
     {% crispy form form.helper %}
+    {% include "kitchen/recipe/_edible_hint.html" %}
     <button type="submit" class="btn btn-success">{% translate "Uložit a zadat další ingredienci" %}</button>
   </form>
   <hr/>

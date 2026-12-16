@@ -1,0 +1,13 @@
+{% load i18n %}
+<div class="mb-3" aria-live="polite">
+  {% with original=form.initial.article %}
+    <span data-edible-card data-original="{{ original|default:'' }}"{% if not original or form.is_bound %} hidden{% endif %}>
+      {% translate "Jedlý podíl na kartě zboží" %}
+      <strong>{% if original and not form.is_bound %}{{ form.instance.article.edible_percent }} %{% endif %}</strong>
+    </span>
+  {% endwith %}
+  <span data-edible-changed class="text-warning-emphasis" hidden>
+    {% translate "Zboží se změnilo. Zkontrolujte jedlý podíl v receptu." %}
+  </span>
+  <span data-edible-zero hidden>{% translate "Nezapočítává se do výživy." %}</span>
+</div>

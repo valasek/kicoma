@@ -72,6 +72,7 @@ class ArticleForm(forms.ModelForm):
 
     class Meta:
         model = Article
+        widgets = {"edible_percent": forms.NumberInput(attrs={"max": 100, "step": 1})}
         fields = [
             "article",
             "unit",
@@ -79,6 +80,7 @@ class ArticleForm(forms.ModelForm):
             "min_on_stock",
             "total_price",
             *NUTRITION_FIELDS,
+            "edible_percent",
             "piece_weight",
             "piece_weight_unit",
             "comment",
@@ -101,6 +103,7 @@ class ArticleForm(forms.ModelForm):
             editable_fields.update(self.stock_fields)
         if "nutrition_advisor" in group_names:
             editable_fields.update(self.nutrition_fields)
+            editable_fields.add("edible_percent")
             # piece weight only matters for ks; the unit of a new article is not known yet
             if not self.instance.pk or self.instance.unit == "ks":
                 editable_fields.update(self.piece_fields)
@@ -168,6 +171,7 @@ class ArticleForm(forms.ModelForm):
             layout.append(
                 Fieldset(
                     _("Výživové údaje"),
+                    "edible_percent",
                     nutrition_summary,
                     nutrition_groups,
                     *(
@@ -214,7 +218,9 @@ class ArticleForm(forms.ModelForm):
         has_nutrition = any(
             cleaned_data.get(field_name) for field_name in NUTRITION_FIELDS
         )
-        required = bool(weight or weight_unit) or (unit == "ks" and has_nutrition)
+        required = bool(weight or weight_unit) or (
+            unit == "ks" and has_nutrition and 0 < cleaned_data.get("edible_percent", 0) <= 100
+        )
         if not required:
             return
         message = _("Zboží v ks s výživovými údaji potřebuje hmotnost kusu i jednotku.")
@@ -302,10 +308,22 @@ class UnitChangeGuardedForm(forms.ModelForm):
         return cleaned_data
 
 
+class RecipeArticleSelect(forms.Select):
+    def create_option(self, name, value, *args, **kwargs):
+        option = super().create_option(name, value, *args, **kwargs)
+        if hasattr(value, "instance"):
+            option["attrs"]["data-edible"] = value.instance.edible_percent
+        return option
+
+
 class RecipeArticleForm(UnitChangeGuardedForm):
     class Meta:
         model = RecipeArticle
-        fields = ["article", "amount", "unit", "comment"]
+        fields = ["article", "amount", "unit", "comment", "edible_percent_override"]
+        widgets = {
+            "article": RecipeArticleSelect,
+            "edible_percent_override": forms.NumberInput(attrs={"max": 100, "step": 1}),
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -319,6 +337,7 @@ class RecipeArticleForm(UnitChangeGuardedForm):
                 Column("unit", css_class="col-md-3"),
                 Column("comment", css_class="col-md-3"),
             ),
+            "edible_percent_override",
         )
 
 

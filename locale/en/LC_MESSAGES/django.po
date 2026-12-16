@@ -4719,6 +4719,38 @@ msgstr "Name of User"
 msgid "Infos successfully updated"
 msgstr "Infos successfully updated"
 
+#: kicoma/kitchen/tables.py:238
+msgid "Výjimka"
+msgstr "Override"
+
+#: kicoma/kitchen/models.py:220
+msgid "Jedlý podíl (%)"
+msgstr "Edible portion (%)"
+
+#: kicoma/kitchen/models.py:221
+msgid "Výživové údaje platí pro 100 g nebo 100 ml jedlé části. Zadejte celé procento od 0 do 100."
+msgstr "Nutrition facts are per 100 g or 100 ml of the edible part. Enter a whole percentage from 0 to 100."
+
+#: kicoma/kitchen/models.py:518
+msgid "Jedlý podíl v receptu (%)"
+msgstr "Edible portion in this recipe (%)"
+
+#: kicoma/kitchen/models.py:520
+msgid "Prázdné pole přebírá podíl z karty zboží. Pro čistou hmotnost zadejte 100 %, pro surovinu vyjmutou před podáváním 0 %."
+msgstr "Leave blank to use the item’s percentage. Enter 100% for net weight or 0% for ingredients removed before serving."
+
+#: kicoma/kitchen/templates/kitchen/recipe/_edible_hint.html:5
+msgid "Jedlý podíl na kartě zboží"
+msgstr "Edible portion on the item card"
+
+#: kicoma/kitchen/templates/kitchen/recipe/_edible_hint.html:12
+msgid "Nezapočítává se do výživy."
+msgstr "Excluded from nutrition calculations."
+
+#: kicoma/kitchen/templates/kitchen/recipe/_edible_hint.html:10
+msgid "Zboží se změnilo. Zkontrolujte jedlý podíl v receptu."
+msgstr "The item has changed. Check the edible portion in this recipe."
+
 #~ msgid "Administrátor"
 #~ msgstr "Administrator"
 

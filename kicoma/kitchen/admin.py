@@ -1,3 +1,4 @@
+from django import forms
 from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext as _
@@ -23,6 +24,8 @@ from .models import (
     StockReceiptArticle,
     UnitChangeLog,
 )
+
+from .permissions import Roles, user_has_any_role
 
 # create import export resources
 
@@ -142,6 +145,7 @@ class ArticleResource(resources.ModelResource):
 
     class Meta:
         model = Article
+        exclude = ("edible_percent",)
         skip_unchanged = True
         report_skipped = True
 
@@ -196,7 +200,19 @@ class RecipeResource(resources.ModelResource):
         report_skipped = True
 
 
+class EdibleOverrideWidget(widgets.IntegerWidget):
+    def clean(self, value, row=None, **kwargs):
+        # IntegerWidget truncates fractions. Apply the same limits as the form.
+        return forms.IntegerField(required=False, min_value=0, max_value=100).clean(value)
+
+
 class RecipeArticleResource(resources.ModelResource):
+    edible_percent_override = fields.Field(
+        attribute="edible_percent_override",
+        column_name="edible_percent_override",
+        widget=EdibleOverrideWidget(coerce_to_string=False),
+    )
+
     class Meta:
         model = RecipeArticle
         skip_unchanged = True
@@ -414,7 +430,12 @@ class RecipeArticleAdmin(ImportExportActionModelAdmin):
         "comment",
     )
     fields = [("recipe", "article", "amount", "unit", "comment")]
-    resource_class = RecipeArticleResource
+    resource_classes = [RecipeArticleResource]
+
+    def has_import_permission(self, request):
+        return super().has_import_permission(request) and user_has_any_role(
+            request.user, (Roles.COOK, Roles.NUTRITION_ADVISOR)
+        )
 
 
 @admin.register(Menu)

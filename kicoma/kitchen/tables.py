@@ -227,6 +227,20 @@ class RecipeFilter(FilterSet):
 
 
 class RecipeArticleTable(tables.Table):
+    @staticmethod
+    def render_article(value, record):
+        if not isinstance(record, RecipeArticle):
+            return value
+        override = record.edible_percent_override
+        share = record.article.edible_percent if override is None else override
+        if override is None and share == 100:
+            return value
+        label = _("Výjimka") if override is not None else ""
+        return format_html(
+            '{} <span class="badge text-bg-secondary" title="{}">{}{}</span>',
+            value, _("Jedlý podíl (%)"), f"{label} " if label else "", f"{share} %",
+        )
+
     # average_price = tables.Column(accessor="article.average_price", verbose_name="Průměrná jednotková cena s DPH")
     total_average_price = tables.Column(
         verbose_name=_("Celková cena s DPH"), orderable=False

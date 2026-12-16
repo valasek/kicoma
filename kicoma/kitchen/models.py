@@ -207,6 +207,19 @@ class Article(TimeStampedModel):
         verbose_name_plural = _("Zboží")
         verbose_name = _("Zboží")
         ordering = ["article"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(edible_percent__range=(0, 100)),
+                name="article_edible_range",
+            ),
+        ]
+
+    edible_percent = models.PositiveSmallIntegerField(
+        default=100,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+        verbose_name=_("Jedlý podíl (%)"),
+        help_text=_("Výživové údaje platí pro 100 g nebo 100 ml jedlé části. Zadejte celé procento od 0 do 100."),
+    )
 
     article = models.CharField(
         max_length=30,
@@ -343,6 +356,7 @@ class Article(TimeStampedModel):
     def nutrition_needs_piece_weight(self):
         return (
             self.unit == "ks"
+            and self.edible_percent > 0
             and not self.has_piece_weight
             and any(getattr(self, name) for name in NUTRITION_FIELDS)
         )
@@ -491,6 +505,22 @@ class RecipeArticle(TimeStampedModel):
         verbose_name_plural = _("Suroviny v receptu")
         verbose_name = _("Surovina v receptu")
         ordering = ["article"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(edible_percent_override__range=(0, 100)),
+                name="recipearticle_edible_range",
+            ),
+        ]
+
+    edible_percent_override = models.PositiveSmallIntegerField(
+        blank=True, null=True,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+        verbose_name=_("Jedlý podíl v receptu (%)"),
+        help_text=_(
+            "Prázdné pole přebírá podíl z karty zboží. Pro čistou hmotnost "
+            "zadejte 100 %, pro surovinu vyjmutou před podáváním 0 %."
+        ),
+    )
 
     recipe = models.ForeignKey(
         Recipe,
@@ -523,6 +553,15 @@ class RecipeArticle(TimeStampedModel):
 
     @property
     def nutrition_factor(self):
+        percent = self.edible_percent_override
+        if percent is None:
+            percent = self.article.edible_percent
+        if percent == 0:
+            return Decimal("0")
+        factor = self._full_nutrition_factor()
+        return None if factor is None else factor * percent / 100
+
+    def _full_nutrition_factor(self):
         # nutrition is per 100 g / 100 ml, a piece needs its own weight
         if self.unit in ("kg", "l"):
             return self.amount * Decimal("10")

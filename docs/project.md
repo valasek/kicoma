@@ -20,3 +20,7 @@ These describe the implementation. Confirm intended changes with the product own
 | Unit changes | A preview can flag rounding differences on approved documents. Stale previews are rejected. Undo can be blocked after later edits. | [unit change tests](../kicoma/kitchen/test_unit_change.py) |
 | Access | Cook, stockkeeper, nutrition advisor and admin are distinct roles. For unit changes, cook can change recipe lines, stockkeeper can change articles and nutrition advisor can change both. | permissions.py and UnitChangeViewTests.test_roles |
 | Demo | Czech and English have separate databases and sessions. Demo restrictions include signup and password changes. | [demo tests](../kicoma/kitchen/test_demo.py) and README |
+
+## Edible share
+
+[Approved rules](features/edible-share/intent.md) and [tests](../kicoma/kitchen/test_edible_share.py) cover whole percentages from 0 to 100. RecipeArticle inherits Article.edible_percent (default 100) when edible_percent_override is NULL. Zero bypasses piece-weight checks in the calculation. Changes propagate to previously saved menus through live recipe calculations. Quantities, costs and allergens remain unchanged. Preserve both fields in full backups and keep them out of stock spreadsheets.

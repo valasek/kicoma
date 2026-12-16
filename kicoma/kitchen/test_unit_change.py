@@ -422,6 +422,18 @@ class ArticleUnitChangeServiceTests(UnitChangeFixtureMixin, TestCase):
 
         self.assertTrue(any("na 0" in blocker for blocker in preview.blockers))
 
+    def test_legacy_share_defaults_preserve_fingerprints(self):
+        from .unit_change import _record_state
+
+        self.assertNotIn("edible_percent", dict(_record_state(self.article)))
+        self.assertNotIn("edible_percent_override", dict(_record_state(self.recipe_pieces)))
+        log = self.convert()
+        self.assertIsNone(undo_blocker(log))
+        RecipeArticle.objects.filter(pk=self.recipe_pieces.pk).update(
+            edible_percent_override=0
+        )
+        self.assertIsNotNone(undo_blocker(log))
+
     def test_stale_fingerprint_is_rejected(self):
         preview = preview_article_change(self.article, "kg", Decimal("0.042"), "x")
         self.open_receipt_line.amount = 6
@@ -1092,6 +1104,10 @@ class UnitChangeBackupTests(UnitChangeFixtureMixin, TransactionTestCase):
         self.client.force_login(superuser)
         log = self.convert()
         undo_change(log.pk, self.user)
+        Article.objects.filter(pk=self.article.pk).update(edible_percent=65)
+        RecipeArticle.objects.filter(pk=self.recipe_pieces.pk).update(
+            edible_percent_override=0
+        )
         self.convert(factor="0.042", note="again")
         state = self.line_state()
         logs = list(UnitChangeLog.objects.order_by("pk").values())
@@ -1114,6 +1130,12 @@ class UnitChangeBackupTests(UnitChangeFixtureMixin, TransactionTestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(self.line_state(), state)
+        self.article.refresh_from_db()
+        self.recipe_pieces.refresh_from_db()
+        self.recipe_grams.refresh_from_db()
+        self.assertEqual(self.article.edible_percent, 65)
+        self.assertEqual(self.recipe_pieces.edible_percent_override, 0)
+        self.assertIsNone(self.recipe_grams.edible_percent_override)
         restored_logs = list(UnitChangeLog.objects.order_by("pk").values())
         for entry in logs:
             # dumpdata keeps only milliseconds

@@ -4423,3 +4423,35 @@ msgstr "Jméno uživatele"
 #: kicoma/users/views.py:49
 msgid "Infos successfully updated"
 msgstr "Údaje byly úspěšně aktualizovány."
+
+#: kicoma/kitchen/tables.py:238
+msgid "Výjimka"
+msgstr "Výjimka"
+
+#: kicoma/kitchen/models.py:220
+msgid "Jedlý podíl (%)"
+msgstr "Jedlý podíl (%)"
+
+#: kicoma/kitchen/models.py:221
+msgid "Výživové údaje platí pro 100 g nebo 100 ml jedlé části. Zadejte celé procento od 0 do 100."
+msgstr "Výživové údaje platí pro 100 g nebo 100 ml jedlé části. Zadejte celé procento od 0 do 100."
+
+#: kicoma/kitchen/models.py:518
+msgid "Jedlý podíl v receptu (%)"
+msgstr "Jedlý podíl v receptu (%)"
+
+#: kicoma/kitchen/models.py:520
+msgid "Prázdné pole přebírá podíl z karty zboží. Pro čistou hmotnost zadejte 100 %, pro surovinu vyjmutou před podáváním 0 %."
+msgstr "Prázdné pole přebírá podíl z karty zboží. Pro čistou hmotnost zadejte 100 %, pro surovinu vyjmutou před podáváním 0 %."
+
+#: kicoma/kitchen/templates/kitchen/recipe/_edible_hint.html:5
+msgid "Jedlý podíl na kartě zboží"
+msgstr "Jedlý podíl na kartě zboží"
+
+#: kicoma/kitchen/templates/kitchen/recipe/_edible_hint.html:12
+msgid "Nezapočítává se do výživy."
+msgstr "Nezapočítává se do výživy."
+
+#: kicoma/kitchen/templates/kitchen/recipe/_edible_hint.html:10
+msgid "Zboží se změnilo. Zkontrolujte jedlý podíl v receptu."
+msgstr "Zboží se změnilo. Zkontrolujte jedlý podíl v receptu."

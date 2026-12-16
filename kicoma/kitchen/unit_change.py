@@ -278,6 +278,10 @@ def _record_state(instance):
         )
         for model_field in instance._meta.concrete_fields
         for value in [getattr(instance, model_field.attname)]
+        # Frozen migration 0038 defaults keep older undo fingerprints valid.
+        # Do not substitute current model defaults if they change later.
+        if not (model_field.attname == "edible_percent" and value == 100)
+        if not (model_field.attname == "edible_percent_override" and value is None)
     ]
 
 

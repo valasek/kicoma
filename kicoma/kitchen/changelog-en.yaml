@@ -1,4 +1,8 @@
 2026:
+  - date: 2026-12-16
+    items:
+      - "Recipe ingredients show inherited edible portions below 100% and all overrides. The admin recipe ingredient spreadsheet preserves overrides."
+      - "Set the edible portion (%) per item and override it in individual recipes. A 0% ingredient is excluded from nutrition calculations and needs no piece weight. Costs and stock remain unchanged."
   - date: 2026-11-22
     items:
       - "When adding or editing an item on a receipt, the Unit is no longer prefilled; the stockkeeper must select it. If the selected unit differs from the item's stock unit, the application asks before saving. Issues still prefill the unit."

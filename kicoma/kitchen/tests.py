@@ -65,7 +65,7 @@ from kicoma.kitchen.views import ArticleCreateView, stock_issues_receipts_data
 class ArticleFormRoleTests(TestCase):
     common_fields = {"article", "unit", "comment", "allergen"}
     stock_fields = {"on_stock", "min_on_stock", "total_price"}
-    nutrition_fields = set(NUTRITION_FIELDS)
+    nutrition_fields = set(NUTRITION_FIELDS) | {"edible_percent"}
 
     def create_user(self, group_name):
         user = get_user_model().objects.create_user(
@@ -111,6 +111,7 @@ class ArticleFormRoleTests(TestCase):
                 "on_stock": 999,
                 "min_on_stock": 999,
                 "total_price": 999,
+                "edible_percent": 100,
                 "energy": 1234,
                 "fat": "4.5",
                 "saturated_fat": "1.1",
@@ -160,6 +161,7 @@ class ArticleFormRoleTests(TestCase):
                         "on_stock": "2",
                         "min_on_stock": "1",
                         "total_price": "20",
+                        "edible_percent": 100,
                         "energy": "100",
                         "piece_weight": "50",
                         "piece_weight_unit": "g",
@@ -1018,6 +1020,7 @@ class ViewTests(TestCase):
                 "on_stock": article.on_stock,
                 "min_on_stock": article.min_on_stock,
                 "total_price": article.total_price,
+                "edible_percent": 100,
                 "energy": 1234,
                 "fat": "4.5",
                 "saturated_fat": "1.1",
@@ -1053,6 +1056,7 @@ class ViewTests(TestCase):
                 "on_stock": article.on_stock,
                 "min_on_stock": "",
                 "total_price": article.total_price,
+                "edible_percent": 100,
                 "energy": "737",
                 "protein": "20.7",
                 "fat": "9.8",
@@ -1783,8 +1787,13 @@ class HighPriorityFixTests(TestCase):
         self.assertEqual(daily_menu.nutrition_per_portion["energy"], Decimal("600"))
         self.assertEqual(daily_menu.nutrition_missing_articles, [])
 
+        Article.objects.filter(article="Vejce").update(edible_percent=50)
+        self.assertEqual(daily_menu.nutrition_per_portion["energy"], Decimal("300"))
+        RecipeArticle.objects.filter(recipe=recipe).update(edible_percent_override=0)
+        self.assertEqual(daily_menu.nutrition_per_portion["energy"], 0)
+
     def test_piece_article_with_nutrition_requires_piece_weight(self):
-        data = {"article": "Rohlik", "unit": "ks", "on_stock": 0, "energy": 1200}
+        data = {"article": "Rohlik", "unit": "ks", "on_stock": 0, "energy": 1200, "edible_percent": 100}
         form = ArticleForm(data=data, user=self.user)
 
         self.assertFalse(form.is_valid())
