@@ -1,5 +1,5 @@
 # Stage 1: Base build stage
-ARG PYTHON_VERSION=3.15.2
+ARG PYTHON_VERSION=3.15.3
 FROM --platform=$BUILDPLATFORM ghcr.io/astral-sh/uv:0.13.12 AS native-uv
 FROM --platform=$BUILDPLATFORM python:$PYTHON_VERSION-slim-bookworm AS builder
 

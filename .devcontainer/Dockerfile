@@ -1,6 +1,6 @@
 # Use the official Python image from the DockerHub
 # Make sure PYTHON_VERSION matches the Python version in .python-version
-ARG PYTHON_VERSION=3.15.2
+ARG PYTHON_VERSION=3.15.3
 FROM python:$PYTHON_VERSION-slim-bookworm
 
 # Create the dev-user with appropriate permissions
@@ -18,6 +18,8 @@ RUN apt-get update && apt-get install -y \
     ruby \
     ruby-dev \
     build-essential \
+    libssl-dev \
+    pkg-config \
     gettext \
     libcairo2 \
     libpango-1.0-0 \
